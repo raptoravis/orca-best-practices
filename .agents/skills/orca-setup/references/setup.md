@@ -18,6 +18,7 @@
 | sources / permissions | 精确账号、仓库、team/project/filter 与读写范围；Complete 必须有候选发现和分诊范围 |
 | automation | 时区、计划或事件、预检、结果位置；User 的 PM 自动跟进是否采用，未选不创建；Complete 三类规则均规划为禁用 |
 | recoverySource | 仅恢复运行工具时需要的可信源码/包路径，校验见 verification.md |
+| cleanup / manifest / scope / dryRun | 清理入口与参数见 [cleanup.md](cleanup.md)；cleanup 默认 false，不作为 Orca CLI flag。清理直接读取原 manifest，无需重选团队模式 |
 
 支持一次创建多个团队时，逐个独立解析和验证，不在团队之间共享 ID 或业务状态。用户只给 project 与前缀时，可以推导新名称，并按现场能力自动选型；不能推导账号权限、任务来源或启用授权。模式或创建范围缺失不影响只读发现。
 
@@ -129,5 +130,6 @@ Bot 自动化用 `--bot`，在 Home 运行；当前帮助明确 `--provider` 与
 - 每规则的真实 ID、owner、Home、scope、trigger/timezone/precheck、enabled、回读回执；
 - 原生 workflow ID（不适用时 null）、workflow 文件、业务绑定状态；
 - pending 创建卡、unknown/BLOCKED 原因、验收证据路径和下一步。
+- 执行 cleanup 时追加计划、逐对象删除/保留状态、身份/依赖快照、回执及删除后核验；字段与完成条件见 [cleanup.md](cleanup.md)，保留原始创建历史。
 
 未创建对象用 null 和状态，不能给占位 ID。记录证据不含凭据、令牌或完整账号秘密。每步完成更新 manifest；续办时重新读回所有已记录身份和状态，处理真实 pending 卡，不重复创建、不默认接管与本次运行无关的同名对象。manifest 只是记录，不提供技术锁或 CAS。
