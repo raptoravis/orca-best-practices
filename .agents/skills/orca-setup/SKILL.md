@@ -17,7 +17,7 @@ description: 根据目标 project 和命名前缀新建 Orca R&D-center 团队�
 
 1. 从本轮指令和只读配置中解析参数，按 [setup.md](references/setup.md) 核实 project/host 的真实身份。目标 project 不是当前 skill 仓库的隐式别名，也不能从命名前缀推断。
 2. 实际创建前必须确定 **User** 或 **Complete**；用户本轮已选则不重复问。未选时只读盘点，并集中询问模式及其他必要缺项。
-3. 阅读 [team-workflow.md](references/team-workflow.md)，生成六/八角色、group、目录、模型、工作绑定和规则的简短创建计划。名称冲突或身份不明确时停止相应创建，不接管旧对象。
+3. 阅读 [team-workflow.md](references/team-workflow.md)，按 [setup.md](references/setup.md) 的角色选型规则，先选择 provider，再从其当前可用能力自动匹配 model 和 effort，生成六/八角色、group、目录、工作绑定和规则的简短创建计划。保留用户明确指定的配置，不要求用户逐角色填写模型。名称冲突或身份不明确时停止相应创建，不接管旧对象。
 4. 按 [setup.md](references/setup.md) 提出创建卡，等用户真实接受，读回身份，建立 group，写入角色说明与协作路由，创建禁用规则。请求“创建 skill”仅编写本 skill，不在现场创建团队；请求搭建团队才执行这些操作。
 5. 按 [verification.md](references/verification.md) 分层验收并记录结果。请求恢复幂等预约等工具能力时先读该文件的固定源码门禁。
 

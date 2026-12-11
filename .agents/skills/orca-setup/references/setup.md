@@ -12,14 +12,37 @@
 | repo / base | project 对应仓库、默认 base ref；多仓库时明确各角色可操作范围 |
 | prefix | 唯一 Bot 名称前缀，如 `api-rdc`；Bot 名为 `<prefix>-<role-suffix>` |
 | groupName | 显式名称优先；默认 `R&D-center-<prefix>`，检查大小写不敏感冲突 |
-| agent / model / effort | 全局设置及各角色覆盖；沿用已指定值，不擅自换模型；无法读回记 unknown，不能宣称一致 |
+| agent / model / effort | provider 对应 Orca 的 Agent（如 codex、antigravity）；保留用户明确指定的全局及角色覆盖，未指定项按下文角色选型自动匹配；无法读回记 unknown，不能宣称已配置 |
 | workspaceRoot | 目标 host 上的工作区根目录，代码放在 Bot Home 外 |
 | runDir | 本次独立运行目录，位于 Home 外；默认可提议 `<workspaceRoot>/.orca-setup/<prefix>/<UTC-run-id>` |
 | sources / permissions | 精确账号、仓库、team/project/filter 与读写范围；Complete 必须有候选发现和分诊范围 |
 | automation | 时区、计划或事件、预检、结果位置；User 的 PM 自动跟进是否采用，未选不创建；Complete 三类规则均规划为禁用 |
 | recoverySource | 仅恢复运行工具时需要的可信源码/包路径，校验见 verification.md |
 
-支持一次创建多个团队时，逐个独立解析和验证，不在团队之间共享 ID 或业务状态。用户只给 project 与前缀时，可以推导新名称，不能推导账号权限、任务来源、模型或启用授权。模式或创建范围缺失不影响只读发现。
+支持一次创建多个团队时，逐个独立解析和验证，不在团队之间共享 ID 或业务状态。用户只给 project 与前缀时，可以推导新名称，并按现场能力自动选型；不能推导账号权限、任务来源或启用授权。模式或创建范围缺失不影响只读发现。
+
+## 按角色自动选择 provider、model 和 effort
+
+先确定 provider，再匹配其实际可用 model 和 effort；三者作为一组记录，不能把另一个 provider 的模型 ID 或 effort 值照搬过来。优先级为用户角色覆盖 → 用户全局配置 → 用户要求沿用的项目配置 → 按角色自动选择。用户只指定 provider 时，自动补齐 model 和 effort；明确要求自动重选时，仅重选其授权范围。不把本机默认 Agent 或当前实施者的模型当作全角色的必选值。
+
+通过目标 host 的 `agent installed` 和当前帮助支持的模型/设置查询，或受支持的原生 UI，发现已安装 provider、可用模型、effort 枚举及持久化设置方式。已安装不等于已登录或模型可用。只读发现不触发付费试跑、登录、安装或业务任务；需要这些动作时说明具体缺项。模型目录与能力会变化，不在 skill 中固定具体模型名；能力依据优先使用当前平台元数据，必要时查询该 provider 官方文档，并记录来源与日期。
+
+| 角色 | provider / model 选择重点 | effort 选择重点 |
+| --- | --- | --- |
+| PM | 长上下文、多步骤规划、可靠工具调用与交接跟进 | 常规排期与跟进用中档；复杂依赖或交付冲突用高档 |
+| Backlog | 需求归纳、验收标准提取、结构化输出与来源追踪 | 常规整理用低至中档；需求歧义用高一档 |
+| Developer | 仓库理解、代码编辑、调试与工具执行能力 | 默认高档；复杂架构问题才考虑最高档 |
+| Reviewer | 独立推理、跨文件审查和缺陷辨识能力 | 高档；关键方案或高风险改动才考虑最高档 |
+| QA | 从原验收标准独立取证、运行测试、分析失败 | 高档，保证独立验收质量 |
+| Tester | 测试设计、回归执行；体验任务还需浏览器或视觉能力 | 常规执行用中档；探索性测试与复杂失败分析用高档 |
+| Issue Monitor | 精确来源读取、候选过滤、结构化证据与低延迟 | 低档；先用可信预检过滤无候选情形 |
+| Triage | 分类、优先级判断、证据引用与结构化建议 | 中档；复杂或矛盾证据用高一档 |
+
+表中的低/中/高是选择意图，不是可直接写入 CLI 的枚举。按所选模型支持的实际档位映射；不支持 effort 时记为不适用，不能伪造值。模型没有独立档位控制时，选择能力合适的模型即可，不把默认行为宣称为某个 effort。优先满足任务能力，再在能力足够的候选中考虑延迟和已知成本；没有价格或性能证据就不声称最便宜或最强。Reviewer/QA 的独立性靠独立上下文、工件与工作区保障，不强制为了多样性切换 provider。
+
+创建计划逐角色列出 provider、精确 model ID、effort（或不适用）、简短理由、能力来源和配置状态。自动匹配不增加确认关卡；仅在用户约束冲突、需要新账号/费用授权或没有可用候选时询问必要决策。若目录不可读取，保留有依据的选择意图与 unknown 项，不编造模型、不静默改用默认模型，也不称选型已完成。
+
+通过当前受支持的接口/UI 落地，并逐角色回读实际 provider/model/effort；创建卡只支持 Agent 时不要虚构 flags。若只能创建 Agent，明确模型配置待办与当前实际默认值，不能把说明文件里的选型当作平台设置。自动化和后续 worker 的覆盖也必须与角色选择核对，避免继承实施者的配置；不能落地的项单独标记 BLOCKED，其他已授权配置可继续。
 
 ## 现场能力发现
 
@@ -102,7 +125,7 @@ Bot 自动化用 `--bot`，在 Home 运行；当前帮助明确 `--provider` 与
 - run ID、UTC、mode、phase、选定 CLI/版本、instance/host；
 - project 的输入、真实 ID、host setup、路径、repo/base 和来源/权限；
 - prefix、group 的真实 name/ID/owner/所在实例、成员与绑定方式；
-- 每角色的实际 name/ID/owner/所在实例/Home、Agent/model/effort、工作目录、说明文件与备份、创建回执；
+- 每角色的实际 name/ID/owner/所在实例/Home、Agent/model/effort 的计划值与回读值、选择理由、能力来源/日期、配置状态、工作目录、说明文件与备份、创建回执；
 - 每规则的真实 ID、owner、Home、scope、trigger/timezone/precheck、enabled、回读回执；
 - 原生 workflow ID（不适用时 null）、workflow 文件、业务绑定状态；
 - pending 创建卡、unknown/BLOCKED 原因、验收证据路径和下一步。
